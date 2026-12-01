@@ -10,6 +10,7 @@ import {
 } from "../lib/inventory";
 import { useMoney } from "../lib/format";
 import { getStockMovements, type StockMovement } from "../lib/dashboard";
+import { useBusinessConfig } from "../context/BusinessConfigContext";
 
 type Props = { businessId: string; role: string | null; searchQuery?: string };
 const canManage = (role: string | null) =>
@@ -196,6 +197,8 @@ function ProductModal({
   onClose: () => void;
   onSaved: (saved: Product) => void;
 }) {
+  const { terminology } = useBusinessConfig();
+  const prodSingular = terminology.productSingular;
   const [form, setForm] = useState<ProductForm>(() =>
     product ? {
       ...emptyForm(),
@@ -351,7 +354,7 @@ function ProductModal({
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-base font-bold text-gray-900">
-            {product ? "Edit product" : "Add product"}
+            {product ? `Edit ${prodSingular}` : `Add ${prodSingular}`}
           </h2>
           <button onClick={onClose} aria-label="Close">
             <X size={18} className="text-gray-400" />
@@ -552,7 +555,7 @@ function ProductModal({
               disabled={saving || submitted}
               className="flex-1 rounded-lg bg-green-600 text-white px-4 py-2.5 text-sm font-medium disabled:opacity-50 hover:bg-green-700"
             >
-              {saving ? "Saving…" : product ? "Save changes" : "Add product"}
+              {saving ? "Saving…" : product ? "Save changes" : `Add ${prodSingular}`}
             </button>
           </div>
         </form>
@@ -947,6 +950,10 @@ function Detail({
 
 export default function ProductsPage({ businessId, role, searchQuery = "" }: Props) {
   const money = useMoney();
+  const { terminology } = useBusinessConfig();
+  const prodSingular = terminology.productSingular;
+  const prodPlural   = terminology.productPlural;
+  const productsLabel = terminology.productsLabel;
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -1024,9 +1031,9 @@ export default function ProductsPage({ businessId, role, searchQuery = "" }: Pro
       {/* Page header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-lg font-bold text-gray-900">Products</h2>
+          <h2 className="text-lg font-bold text-gray-900">{productsLabel}</h2>
           <p className="text-sm text-gray-500">
-            {products.length} product{products.length !== 1 ? "s" : ""}
+            {products.length} {products.length !== 1 ? prodPlural : prodSingular}
             {totalInStock > 0 ? ` · ${totalInStock} units in stock` : ""}
             {totalValue > 0 ? ` · ${money(totalValue)} inventory value` : ""}
           </p>
@@ -1040,7 +1047,7 @@ export default function ProductsPage({ businessId, role, searchQuery = "" }: Pro
               onClick={() => setModal("add")}
               className="inline-flex items-center gap-2 rounded-lg bg-green-600 text-white px-4 py-2.5 text-sm font-medium hover:bg-green-700"
             >
-              <Plus size={15} /> Add product
+              <Plus size={15} /> Add {prodSingular}
             </button>
           )}
         </div>
@@ -1090,27 +1097,27 @@ export default function ProductsPage({ businessId, role, searchQuery = "" }: Pro
       {/* Product table */}
       {loading ? (
         <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
-          <div className="text-sm text-gray-400">Loading products…</div>
+          <div className="text-sm text-gray-400">Loading {prodPlural}…</div>
         </div>
       ) : filtered.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-100 p-12 text-center">
           {products.length === 0 ? (
             <>
               <Package size={32} className="mx-auto text-gray-200 mb-3" />
-              <p className="text-sm font-semibold text-gray-900">No products yet</p>
-              <p className="text-sm text-gray-500 mt-1 mb-4">Add your first product to start tracking inventory.</p>
+              <p className="text-sm font-semibold text-gray-900">No {prodPlural} yet</p>
+              <p className="text-sm text-gray-500 mt-1 mb-4">Add your first {prodSingular} to start tracking inventory.</p>
               {canManage(role) && (
                 <button
                   onClick={() => setModal("add")}
                   className="inline-flex items-center gap-2 rounded-lg bg-green-600 text-white px-4 py-2.5 text-sm font-medium"
                 >
-                  <Plus size={15} /> Add product
+                  <Plus size={15} /> Add {prodSingular}
                 </button>
               )}
             </>
           ) : (
             <>
-              <p className="text-sm font-semibold text-gray-900">No products match.</p>
+              <p className="text-sm font-semibold text-gray-900">No {prodPlural} match.</p>
               <p className="text-sm text-gray-500 mt-1">Try a different search or category.</p>
             </>
           )}

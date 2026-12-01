@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Building2, Lock, Check, AlertTriangle, Eye, EyeOff, UserCircle2 } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useAuth, useBusiness } from "../context/AuthContext";
+import { BUSINESS_TYPE_OPTIONS } from "../lib/businessConfig";
 
 const money_currencies = [
   { value: "UGX", label: "UGX — Ugandan Shilling" },
@@ -50,6 +51,7 @@ function BusinessSettings() {
     email: business?.email ?? "",
     location: business?.location ?? "",
     currency: business?.currency ?? "UGX",
+    business_type: (business as any)?.business_type ?? "retail",
   });
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error"; message: string } | null>(null);
@@ -62,6 +64,7 @@ function BusinessSettings() {
         email: business.email ?? "",
         location: business.location ?? "",
         currency: business.currency,
+        business_type: (business as any)?.business_type ?? "retail",
       });
     }
   }, [business]);
@@ -81,6 +84,7 @@ function BusinessSettings() {
           email: form.email.trim() || null,
           location: form.location.trim() || null,
           currency: form.currency,
+          business_type: form.business_type,
         })
         .eq("id", business.id);
       if (error) throw error;
@@ -94,7 +98,7 @@ function BusinessSettings() {
   };
 
   return (
-    <Section title="Business details" description="Update your shop name, contact info and currency.">
+    <Section title="Business details" description="Update your shop name, contact info, currency and business type.">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Field
           label="Business name"
@@ -123,18 +127,33 @@ function BusinessSettings() {
           onChange={(e: any) => setForm({ ...form, location: e.target.value })}
           placeholder="e.g. Kampala, Uganda"
         />
-        <label className="block">
-          <span className="block text-sm font-medium text-gray-700 mb-1.5">Currency</span>
-          <select
-            value={form.currency}
-            onChange={(e) => setForm({ ...form, currency: e.target.value })}
-            className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600"
-          >
-            {money_currencies.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
-            ))}
-          </select>
-        </label>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <label className="block">
+            <span className="block text-sm font-medium text-gray-700 mb-1.5">Currency</span>
+            <select
+              value={form.currency}
+              onChange={(e) => setForm({ ...form, currency: e.target.value })}
+              className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600"
+            >
+              {money_currencies.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="block text-sm font-medium text-gray-700 mb-1.5">Business type</span>
+            <select
+              value={form.business_type}
+              onChange={(e) => setForm({ ...form, business_type: e.target.value })}
+              className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600"
+            >
+              {BUSINESS_TYPE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            <p className="text-xs text-gray-400 mt-1">Changing this adjusts the terminology and features shown in your dashboard.</p>
+          </label>
+        </div>
         {status && <Alert type={status.type} message={status.message} />}
         <div className="flex justify-end">
           <button

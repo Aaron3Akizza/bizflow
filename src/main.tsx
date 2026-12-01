@@ -4,6 +4,7 @@ import App from "./App";
 import "./index.css";
 import { AuthProvider } from "./context/AuthContext";
 import { AdminProvider } from "./context/AdminContext";
+import { BusinessConfigProvider } from "./context/BusinessConfigContext";
 
 // ── Error boundary — shows the real crash message instead of blank page ───────
 class ErrorBoundary extends React.Component<
@@ -48,7 +49,9 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <ErrorBoundary>
       <AuthProvider>
         <AdminProvider>
-          <App />
+          <BusinessConfigProvider>
+            <App />
+          </BusinessConfigProvider>
         </AdminProvider>
       </AuthProvider>
     </ErrorBoundary>

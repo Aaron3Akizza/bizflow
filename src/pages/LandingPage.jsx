@@ -243,10 +243,10 @@ function DashboardPreview() {
   const maxVal = Math.max(...chartData);
 
   const products = [
-    { name: "Tecno Spark 30", qty: 42 },
-    { name: "Samsung A15", qty: 31 },
-    { name: "Itel P55", qty: 27 },
-    { name: "Oraimo Charger", qty: 58 },
+    { name: "Product A",    qty: 42 },
+    { name: "Product B",    qty: 31 },
+    { name: "Service X",    qty: 27 },
+    { name: "Item C",       qty: 58 },
   ];
 
   return (
@@ -330,7 +330,7 @@ function DashboardPreview() {
               </div>
 
               <div className="rounded-xl border border-gray-100 p-4">
-                <p className="text-xs font-semibold text-gray-900 mb-3">Top selling products</p>
+                <p className="text-xs font-semibold text-gray-900 mb-3">Top selling items</p>
                 <div className="flex flex-col gap-2.5">
                   {products.map((p) => (
                     <div key={p.name} className="flex items-center justify-between">
@@ -377,15 +377,16 @@ function Hero() {
     <section className="max-w-7xl mx-auto px-6 lg:px-8 pt-16 pb-20 lg:pt-24 lg:pb-28">
       <div className="grid lg:grid-cols-2 gap-14 items-center">
         <div>
-          <Badge>Built for small businesses</Badge>
+          <Badge>Works for any small business</Badge>
           <h1 className="mt-5 text-4xl sm:text-5xl font-extrabold text-gray-900 leading-[1.1] tracking-tight">
             Run your business.
             <br />
             <span className="text-green-600">Grow your profit.</span>
           </h1>
           <p className="mt-5 text-base text-gray-500 leading-relaxed max-w-lg">
-            BizRise is the all-in-one operating system for small businesses. Manage
-            sales, inventory, expenses, customers and reports — simple, smart, and powerful.
+            BizRise is the all-in-one management system for small businesses. Whether you
+            run a shop, salon, restaurant, pharmacy or any other business — manage sales,
+            expenses, customers and reports from one place.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3">
@@ -425,10 +426,10 @@ function Hero() {
 
 function WhySection() {
   const features = [
-    { icon: Receipt, title: "Manage sales easily", description: "Record sales in seconds. Track payments, credit and receipts." },
-    { icon: Package, title: "Smart inventory", description: "Know what's in stock, what's running low, and what to restock." },
-    { icon: Users, title: "Happy customers", description: "Track customer history, balances, and automated reminders." },
-    { icon: FileBarChart, title: "Powerful reports", description: "See your profit, best sellers, expenses and growth in one place." },
+    { icon: Receipt, title: "Manage sales easily", description: "Record sales in seconds. Track payments, credit and receipts — for any business type." },
+    { icon: Package, title: "Inventory & services", description: "Track stock levels for retail shops or manage your service catalogue. BizRise adapts to your business." },
+    { icon: Users, title: "Know your customers", description: "Track customer history, outstanding balances, and payments all in one place." },
+    { icon: FileBarChart, title: "Powerful reports", description: "See your profit, top items, expenses and growth trends. Export to CSV anytime." },
   ];
 
   return (
@@ -447,6 +448,49 @@ function WhySection() {
             <FeatureCard key={f.title} {...f} />
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------- */
+/* Supported business types           */
+/* ---------------------------------- */
+
+const BUSINESS_TYPES_SHOWCASE = [
+  { emoji: "📱", label: "Phone & Electronics" },
+  { emoji: "👗", label: "Boutique / Clothing" },
+  { emoji: "✂️", label: "Salon & Barbershop" },
+  { emoji: "🔧", label: "Hardware Shop" },
+  { emoji: "🍽️", label: "Restaurant / Food" },
+  { emoji: "💊", label: "Pharmacy / Chemist" },
+  { emoji: "🛍️", label: "General Retail" },
+  { emoji: "📦", label: "Wholesale / Distributor" },
+  { emoji: "🛠️", label: "Service Business" },
+  { emoji: "🏪", label: "Any other shop" },
+];
+
+function BusinessTypesSection() {
+  return (
+    <section className="max-w-7xl mx-auto px-6 lg:px-8 py-16">
+      <div className="text-center max-w-xl mx-auto mb-10">
+        <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
+          Built for every type of small business
+        </h2>
+        <p className="mt-3 text-gray-500 text-sm">
+          Select your business type when you sign up — BizRise adapts its features and language to match your business.
+        </p>
+      </div>
+      <div className="flex flex-wrap justify-center gap-3">
+        {BUSINESS_TYPES_SHOWCASE.map(({ emoji, label }) => (
+          <div
+            key={label}
+            className="flex items-center gap-2 rounded-xl border border-gray-100 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:border-green-300 hover:text-green-700 transition-colors"
+          >
+            <span className="text-lg leading-none">{emoji}</span>
+            {label}
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -537,14 +581,14 @@ function BusinessPerformance() {
 
 function FeatureGrid() {
   const features = [
-    { icon: Receipt, title: "Sales management", description: "Record and track every sale with automatic receipts and totals." },
-    { icon: Package, title: "Inventory management", description: "Stay on top of stock levels, restock alerts and product performance." },
-    { icon: Users, title: "Customer management", description: "Keep a clear record of every customer and their purchase history." },
-    { icon: AlertTriangle, title: "Debt tracking", description: "See who owes you, how much, and get reminded before it's overdue." },
-    { icon: Wallet, title: "Expense tracking", description: "Log business expenses and understand where your money goes." },
-    { icon: UserCog, title: "Staff management", description: "Manage staff accounts, roles and permissions in one place." },
-    { icon: FileBarChart, title: "Reports", description: "Generate sales, profit and expense reports whenever you need them." },
-    { icon: ShoppingBag, title: "Business analytics", description: "Understand trends and best sellers to plan your next move." },
+    { icon: Receipt,       title: "Sales management",      description: "Record and track every sale with automatic totals and receipts — cash, credit or installments." },
+    { icon: Package,       title: "Inventory management",  description: "For product-based businesses: track stock levels, low-stock alerts and item performance." },
+    { icon: Users,         title: "Customer management",   description: "Keep a clear record of every customer, their purchases and any outstanding balances." },
+    { icon: AlertTriangle, title: "Debt tracking",         description: "See exactly who owes you money, how much, and when it's due." },
+    { icon: Wallet,        title: "Expense tracking",      description: "Log every business expense by category so you know exactly where your money goes." },
+    { icon: UserCog,       title: "Staff management",      description: "Manage team accounts with role-based access — owner, manager, cashier and more." },
+    { icon: FileBarChart,  title: "Reports & analytics",   description: "Generate profit, sales, inventory and debt reports whenever you need them. Export to CSV." },
+    { icon: ShoppingBag,   title: "Works for your business", description: "Phone shop, boutique, salon, restaurant, pharmacy, hardware shop — BizRise adapts to you." },
   ];
 
   return (
@@ -719,8 +763,8 @@ function Footer() {
               <span className="text-lg font-bold text-gray-900">BizRise</span>
             </div>
             <p className="text-sm text-gray-500 max-w-xs leading-relaxed">
-              The all-in-one operating system for small businesses. Know your sales.
-              Know your stock. Know your business.
+              The all-in-one management system for small businesses. Sales, expenses,
+              customers and reports — all in one place.
             </p>
           </div>
 
@@ -756,7 +800,7 @@ function Footer() {
         <div className="mt-14 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-gray-400">© 2026 BizRise. All rights reserved.</p>
           <div className="flex items-center gap-2 text-xs text-gray-400">
-            <ShieldCheck size={13} /> Built for small businesses in Uganda
+            <ShieldCheck size={13} /> Built for small businesses in East Africa
           </div>
         </div>
       </div>
@@ -774,6 +818,7 @@ export default function BizRiseLanding() {
       <Navbar />
       <Hero />
       <WhySection />
+      <BusinessTypesSection />
       <HowItWorks />
       <BusinessPerformance />
       <FeatureGrid />

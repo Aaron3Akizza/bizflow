@@ -9,6 +9,7 @@ type Business = {
   id: string; name: string; owner_id: string;
   phone: string | null; email: string | null;
   location: string | null; currency: string;
+  business_type: string;
 };
 
 type BusinessMembership = {
@@ -88,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data, error } = await supabase
       .from("business_members")
-      .select("id, business_id, user_id, role, businesses(id, name, owner_id, phone, email, location, currency)")
+      .select("id, business_id, user_id, role, businesses(id, name, owner_id, phone, email, location, currency, business_type)")
       .eq("user_id", currentSession.user.id)
       .eq("is_active", true)
       .order("created_at", { ascending: true })
@@ -102,17 +103,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!row) {
       try {
         const username = currentSession.user.user_metadata?.username as string | undefined ?? "Owner";
+        const userBizType = currentSession.user.user_metadata?.business_type as string | undefined ?? "retail";
         await supabase.rpc("create_business_for_current_user", {
           business_name:     `${username}'s Business`,
           business_phone:    null,
           business_email:    null,
           business_location: "Kampala, Uganda",
           business_currency: "UGX",
+          business_type:     userBizType,
         });
         // Re-fetch after creating
         const { data: data2 } = await supabase
           .from("business_members")
-          .select("id, business_id, user_id, role, businesses(id, name, owner_id, phone, email, location, currency)")
+          .select("id, business_id, user_id, role, businesses(id, name, owner_id, phone, email, location, currency, business_type)")
           .eq("user_id", currentSession.user.id)
           .eq("is_active", true)
           .order("created_at", { ascending: true })

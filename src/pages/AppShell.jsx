@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth, useBusiness } from "../context/AuthContext";
 import { useAdmin } from "../context/AdminContext";
+import { useBusinessConfig } from "../context/BusinessConfigContext";
 import ProductsPage from "./ProductsPage";
 import { SalesHistoryPage } from "./SalesPage";
 import DashboardPage from "./DashboardPage";
@@ -18,24 +19,22 @@ import {
 
 /* =========================================================
    MODULE REGISTRY
+   Each entry has an optional `featureFlag` — if set, the module
+   is only shown when that flag is true for the current business type.
    ========================================================= */
 
-const MODULES = [
-  { id: "dashboard", label: "Dashboard",  icon: LayoutGrid   },
-  { id: "sales",     label: "Sales",      icon: Receipt      },
-  { id: "products",  label: "Products",   icon: Package      },
-  { id: "customers", label: "Customers",  icon: Users        },
-  { id: "expenses",  label: "Expenses",   icon: Wallet       },
-  { id: "reports",   label: "Reports",    icon: FileBarChart },
-  { id: "staff",     label: "Staff",      icon: UserCog      },
-  { id: "settings",  label: "Settings",   icon: Settings     },
+const ALL_MODULES = [
+  { id: "dashboard", label: "Dashboard",  icon: LayoutGrid,   featureFlag: null },
+  { id: "sales",     label: "Sales",      icon: Receipt,      featureFlag: null },
+  { id: "products",  label: "Products",   icon: Package,      featureFlag: "hasInventory" },
+  { id: "customers", label: "Customers",  icon: Users,        featureFlag: "hasCustomers" },
+  { id: "expenses",  label: "Expenses",   icon: Wallet,       featureFlag: "hasExpenses" },
+  { id: "reports",   label: "Reports",    icon: FileBarChart, featureFlag: "hasReports" },
+  { id: "staff",     label: "Staff",      icon: UserCog,      featureFlag: "hasStaff" },
+  { id: "settings",  label: "Settings",   icon: Settings,     featureFlag: null },
 ];
 
-const TITLES = {
-  dashboard: "Dashboard", sales: "Sales", products: "Products",
-  customers: "Customers", expenses: "Expenses", reports: "Reports",
-  staff: "Staff", settings: "Settings",
-};
+// TITLES are now computed dynamically in BizFlowApp using terminology
 
 /* =========================================================
    DEMO BANNER
@@ -68,7 +67,7 @@ function DemoBanner() {
    SIDEBAR
    ========================================================= */
 
-function Sidebar({ active, onSelect, mobileOpen, onCloseMobile, user, business, role, onSignOut, isDemo, isAdmin, onHelpClick, onAdminClick }) {
+function Sidebar({ active, onSelect, mobileOpen, onCloseMobile, user, business, role, onSignOut, isDemo, isAdmin, onHelpClick, onAdminClick, modules }) {
   const initials = (user?.user_metadata?.full_name || user?.email || "U")
     .split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 
@@ -91,7 +90,7 @@ function Sidebar({ active, onSelect, mobileOpen, onCloseMobile, user, business, 
 
       {/* Nav links */}
       <nav className="flex-1 px-3 py-4 flex flex-col gap-1 overflow-y-auto">
-        {MODULES.map((m) => {
+        {modules.map((m) => {
           const isActive = active === m.id;
           return (
             <button
@@ -311,10 +310,32 @@ export default function BizRiseApp() {
   const { user, signOut, isDemo } = useAuth();
   const { business, role } = useBusiness();
   const { isAdmin } = useAdmin();
+  const { features, terminology } = useBusinessConfig();
   const navigate = useNavigate();
   const location = useLocation();
 
   const activeModule = location.pathname.split("/")[2] || "dashboard";
+
+  // Build visible modules filtered by feature flags, with terminology labels applied
+  const modules = ALL_MODULES
+    .filter((m) => !m.featureFlag || features[m.featureFlag])
+    .map((m) => {
+      if (m.id === "products") return { ...m, label: terminology.productsLabel };
+      if (m.id === "sales")    return { ...m, label: terminology.salesLabel };
+      return m;
+    });
+
+  // Topbar titles
+  const TITLES = {
+    dashboard: "Dashboard",
+    sales:     terminology.salesLabel,
+    products:  terminology.productsLabel,
+    customers: "Customers",
+    expenses:  "Expenses",
+    reports:   "Reports",
+    staff:     "Staff",
+    settings:  "Settings",
+  };
 
   // Clear search when switching modules
   const selectModule = (module) => {
@@ -361,6 +382,7 @@ export default function BizRiseApp() {
           isAdmin={isAdmin}
           onHelpClick={() => setShowHelp(true)}
           onAdminClick={() => navigate("/owner")}
+          modules={modules}
         />
         <div className="flex-1 min-w-0 overflow-y-auto">
           <TopBar
@@ -375,11 +397,11 @@ export default function BizRiseApp() {
           />
           {activeModule === "dashboard" && <DashboardPage businessId={business.id} />}
           {activeModule === "sales"     && <SalesHistoryPage businessId={business.id} role={role} searchQuery={searchQuery} />}
-          {activeModule === "products"  && <ProductsPage businessId={business.id} role={role} searchQuery={searchQuery} />}
-          {activeModule === "customers" && <CustomersPage businessId={business.id} role={role} searchQuery={searchQuery} />}
-          {activeModule === "expenses"  && <ExpensesPage businessId={business.id} role={role} />}
-          {activeModule === "reports"   && <ReportsPage businessId={business.id} role={role} />}
-          {activeModule === "staff"     && <StaffPage businessId={business.id} role={role} />}
+          {activeModule === "products"  && features.hasInventory && <ProductsPage businessId={business.id} role={role} searchQuery={searchQuery} />}
+          {activeModule === "customers" && features.hasCustomers && <CustomersPage businessId={business.id} role={role} searchQuery={searchQuery} />}
+          {activeModule === "expenses"  && features.hasExpenses  && <ExpensesPage businessId={business.id} role={role} />}
+          {activeModule === "reports"   && features.hasReports   && <ReportsPage businessId={business.id} role={role} />}
+          {activeModule === "staff"     && features.hasStaff     && <StaffPage businessId={business.id} role={role} />}
           {activeModule === "settings"  && <SettingsPage role={role} />}
         </div>
       </div>

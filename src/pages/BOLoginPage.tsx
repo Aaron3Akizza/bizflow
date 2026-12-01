@@ -12,6 +12,7 @@ import { ArrowRight, Eye, EyeOff, TrendingUp, AlertTriangle, CheckCircle, XCircl
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
+import { BUSINESS_TYPE_OPTIONS } from "../lib/businessConfig";
 
 const EMAIL_DOMAIN = "users.bizrise.internal";
 function makeEmail(u: string) { return `${u.trim().toLowerCase()}@${EMAIL_DOMAIN}`; }
@@ -102,6 +103,7 @@ export default function BOLoginPage() {
   const [showPwd,  setShowPwd]  = useState(false);
   const [loading,  setLoading]  = useState(false);
   const [error,    setError]    = useState("");
+  const [businessType, setBusinessType] = useState("retail");
   const [available, setAvailable] = useState<boolean | null>(null);
   const [pending,   setPending]   = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -179,7 +181,7 @@ export default function BOLoginPage() {
       const { data, error: err } = await supabase.auth.signUp({
         email: makeEmail(username),
         password,
-        options: { data: { username: username.trim(), full_name: username.trim() } },
+        options: { data: { username: username.trim(), full_name: username.trim(), business_type: businessType } },
       });
       if (err) { setError(err.message.toLowerCase().includes("already") ? "That username is already registered." : err.message); return; }
       if (data.session) {
@@ -269,6 +271,21 @@ export default function BOLoginPage() {
             </div>
             {available === false && <p className="text-xs text-red-500 mt-1">Username taken. Try another.</p>}
             {available === true  && <p className="text-xs text-green-600 mt-1">Username available!</p>}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Business type</label>
+            <select
+              value={businessType}
+              onChange={(e) => setBusinessType(e.target.value)}
+              disabled={loading}
+              className="w-full rounded-lg border border-gray-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-600 disabled:opacity-50"
+            >
+              {BUSINESS_TYPE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            <p className="text-xs text-gray-400 mt-1">You can change this later in Settings.</p>
           </div>
 
           <div>
